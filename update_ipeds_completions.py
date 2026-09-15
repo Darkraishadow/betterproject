@@ -4,8 +4,8 @@
 Download IPEDS Completions data and load it into SQLite.
 
 Current source used:
-    IPEDS Completions 2023-24
-    File: C2024_A
+    IPEDS Completions 2024-25
+    File: C2025_A
 
 This file contains awards/degrees conferred by:
     - institution (UNITID)
@@ -40,17 +40,17 @@ DOWNLOAD_DIR = Path(
     "data/downloads/ipeds"
 )
 
-YEAR = 2024
+YEAR = 2025
 
 # IPEDS file name for completions covering
 # July 1, 2023 through June 30, 2024.
-FILE_NAME = "C2024_A"
+FILE_NAME = "C2025_A"
 
 ZIP_PATH = DOWNLOAD_DIR / f"{FILE_NAME}.zip"
 
 # NCES/IPEDS Complete Data Files use this download pattern.
 DOWNLOAD_URL = (
-    f"https://nces.ed.gov/ipeds/datacenter/data/{FILE_NAME}.zip"
+    f"https://nces.ed.gov/ipeds/complete-data-files/{FILE_NAME}.zip"
 )
 
 TABLE_NAME = "ipeds_completions"
@@ -125,7 +125,7 @@ def find_csv(zip_path):
                 f"No CSV file found in {zip_path}"
             )
 
-        # Prefer the file whose name matches C2024_A.
+        # Prefer the file whose name matches C2025_A.
         for name in csv_files:
             if FILE_NAME.lower() in name.lower():
                 return name
@@ -187,7 +187,7 @@ def clean_completions(df):
     """
     Keep the main fields needed by Better Decisions.
 
-    IPEDS C2024_A contains many race/ethnicity and
+    IPEDS C2025_A contains many race/ethnicity and
     gender-specific completion columns. For the first
     version of the app, we keep the core identifiers
     plus the overall total and common gender totals
@@ -199,6 +199,7 @@ def clean_completions(df):
     required = [
         "UNITID",
         "CIPCODE",
+        "MAJORNUM",
         "AWLEVEL",
     ]
 
@@ -218,6 +219,7 @@ def clean_completions(df):
     keep = [
         "UNITID",
         "CIPCODE",
+        "MAJORNUM",
         "AWLEVEL",
     ]
 
@@ -248,6 +250,12 @@ def clean_completions(df):
         .str.strip()
     )
 
+    df["MAJORNUM"] = (
+        df["MAJORNUM"]
+        .astype("string")
+        .str.strip()
+    )
+
     df["AWLEVEL"] = (
         df["AWLEVEL"]
         .astype("string")
@@ -270,6 +278,7 @@ def clean_completions(df):
     rename = {
         "UNITID": "unitid",
         "CIPCODE": "cip_code",
+        "MAJORNUM": "major_number",
         "AWLEVEL": "award_level",
         "CTOTALT": "completions_total",
         "CTOTALM": "completions_men",
@@ -282,10 +291,9 @@ def clean_completions(df):
 
     # Add year/source fields.
     #
-    # IPEDS "2024" Completions covers awards made
-    # from July 1, 2023 through June 30, 2024.
+    # IPEDS C2025_A represents the 2024-25 completions collection.
     df["year"] = YEAR
-    df["academic_period"] = "2023-24"
+    df["academic_period"] = "2024-25"
     df["source"] = "IPEDS Completions"
 
     return df
@@ -325,6 +333,9 @@ def load_database(df):
 
             CREATE INDEX IF NOT EXISTS idx_ipeds_award
             ON ipeds_completions(award_level);
+
+            CREATE INDEX IF NOT EXISTS idx_ipeds_major
+            ON ipeds_completions(major_number);
             """
         )
 

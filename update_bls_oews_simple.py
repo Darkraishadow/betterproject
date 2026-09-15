@@ -25,7 +25,7 @@ import pandas as pd
 DB_PATH = Path("data/workforce.db")
 
 # Local BLS OEWS workbook
-WORKBOOK_PATH = Path("data/downloads/oews/all_data_M_2025.xlsx")
+WORKBOOK_PATH = Path("data/downloads/oews/MSA_M2025_dl.xlsx")
 
 
 # ---------------------------------------------------------
@@ -188,7 +188,7 @@ def main():
     # Read the main OEWS worksheet.
     df = pd.read_excel(
         WORKBOOK_PATH,
-        sheet_name="All May 2025 data",
+        sheet_name="MSA_M2025_dl",
         dtype=str,
     )
 
