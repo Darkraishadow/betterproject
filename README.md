@@ -52,7 +52,6 @@ These scripts prepare the data used by the warehouse. Run each command in the sa
 
 ### Create and load the warehouse
 
-If the `data` folder is missing, create it first. In **Windows Command Prompt**, run:
 
 ```bat
 
