@@ -1,0 +1,8 @@
+# Better Decisions ETL and Streamlit application
+pandas
+requests
+beautifulsoup4
+openpyxl
+plotly
+streamlit
+numpy
