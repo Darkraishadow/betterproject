@@ -83,7 +83,7 @@ python -m streamlit run betterproject.py
 
 Streamlit will display the local address for opening the app in a browser.
 
-## Optional: enable Ask Betty
+## Optional: Enable Ask Betty
 
 Ask Betty requires an OpenAI API key. Create a file named `.streamlit/secrets.toml` in the repository folder and add:
 
